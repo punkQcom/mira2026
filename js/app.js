@@ -93,6 +93,17 @@
 
   // ---------------------------------------------------------------- reveal
   let openIdx = null, ticketTimer = null;
+  // a made-up 100 € note (not a copy of a real banknote)
+  function banknote(w) {
+    return `<svg viewBox="0 0 120 62" width="${w}" aria-hidden="true">
+ <defs><linearGradient id="bn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ad7a8"/><stop offset=".5" stop-color="#58ab72"/><stop offset="1" stop-color="#2c774b"/></linearGradient></defs>
+ <rect x="1" y="1" width="118" height="60" rx="5" fill="url(#bn)" stroke="#1d5534" stroke-width="1.5"/>
+ <rect x="6" y="6" width="108" height="50" rx="3" fill="none" stroke="#eef8e2" stroke-opacity=".75" stroke-dasharray="2 2"/>
+ <circle cx="87" cy="31" r="17" fill="#eef8e2" fill-opacity=".28" stroke="#eef8e2" stroke-opacity=".7"/>
+ <text x="87" y="38.5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="21" fill="#f6d77a">€</text>
+ <text x="13" y="32" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="25" fill="#fff">100</text>
+ <text x="14" y="48" font-family="Cormorant Garamond,Georgia,serif" font-size="8.5" letter-spacing="2.4" fill="#eef8e2">JOULU 2026</text></svg>`;
+  }
   const rv = $('reveal');
 
   function show(i, replay) {
@@ -108,8 +119,15 @@
     if (d.fx === 'pop') for (let n = 0; n < 7; n++) k += `<i class="kern" style="--dx:${(n - 3) * 22}px;animation-delay:${(n * .37).toFixed(2)}s"></i>`;
     if (d.fx === 'steam') for (let n = 0; n < 3; n++) k += `<i class="steam" style="--dx:${(n - 1) * 12}px;animation-delay:${(n * .9).toFixed(1)}s"></i>`;
     if (d.fx === 'waves') k += '<i class="wave w1"></i><i class="wave w2"></i>';
+    let rain = '';
+    if (d.fx === 'money') for (let n = 0; n < 14; n++) {
+      const x = (n + .5) / 14 * 100 + (Math.random() - .5) * 6;
+      rain += `<div class="note" style="--x:${x.toFixed(1)}%;--t:${(6 + Math.random() * 4).toFixed(1)}s;--d:${(n % 7 * .9 + Math.random() * .8).toFixed(1)}s;--s:${Math.round(14 + Math.random() * 22)}px;--f:${(.9 + Math.random() * .9).toFixed(1)}s"><i>${banknote(Math.round(42 + Math.random() * 22))}</i></div>`;
+    }
+    $('rain').innerHTML = rain;
+    const icon = d.fx === 'money' ? banknote(124) : (d.icon || '');
     const l2 = d.line2 ? `<div class="line2${d.tip ? ' has-tip' : ''}">${d.line2}${d.tip ? `<span class="tip">${d.tip}</span>` : ''}</div>` : '';
-    $('cb').innerHTML = `${k}<div class="pc">${d.icon || ''}</div><div class="line">${d.line || ''}</div>${l2}`;
+    $('cb').innerHTML = `${k}<div class="pc">${icon}</div><div class="line">${d.line || ''}</div>${l2}`;
 
     rv.classList.remove('tk', 'ended');
     rv.classList.add('on');
@@ -167,7 +185,7 @@
     wantSong = false;
     if (ytReady) { songAt = yt.getCurrentTime(); yt.pauseVideo(); }
     $('intro').classList.remove('gone');
-    updateStop();
+    updateStop(); updateAmbience();
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && openIdx !== null) history.back(); });
   // swipe down closes
@@ -186,6 +204,14 @@
   });
 
   // ---------------------------------------------------------------- YouTube: song + door clips
+  // A song whose video is only a still album cover: show the whole cover sharp in the middle of the
+  // screen, with a blurred copy filling the sides; the player keeps playing invisibly underneath.
+  if (C.song.cover) {
+    const tv = $('tv');
+    tv.classList.add('cover');
+    tv.style.setProperty('--cv', `url("https://i.ytimg.com/vi/${C.song.id}/maxresdefault.jpg")`);
+    tv.insertAdjacentHTML('beforeend', '<div class="cv-blur"></div><div class="cv-art"></div>');
+  }
   let yt = null, ytReady = false, wantSong = false, songAt = null;
   let lastSongT = C.song.start, stuck = 0, quietUntil = 0;
   let yt2 = null, yt2Ready = false, pendingClip = null, clipEndTimer = null, clipTapTimer = null;
@@ -195,17 +221,19 @@
       videoId: C.song.id, width: '100%', height: '100%',
       playerVars: { playsinline: 1, rel: 0, controls: 0, iv_load_policy: 3, start: C.song.start },
       events: {
-        onReady: () => { ytReady = true; if (muted) yt.mute(); if (wantSong) yt.playVideo(); },
+        onReady: () => { ytReady = true; yt.setVolume(songVol); if (muted) yt.mute(); if (wantSong) yt.playVideo(); },
         onStateChange: e => {
-          if (e.data === 1) $('tv').classList.remove('tap');
+          if (e.data === 1) { $('tv').classList.remove('tap'); if (yt.getVolume() !== songVol) yt.setVolume(songVol); }
           if (e.data === 0) { yt.seekTo(C.song.start, true); yt.playVideo(); }
         },
         onAutoplayBlocked: () => { $('tv').classList.add('tap'); }
       }
     });
     makeClipPlayer();
+    makeEnvelopePlayer();
   };
 
+  const songVol = C.song.volume == null ? 100 : C.song.volume;
   function startSong() { wantSong = true; if (ytReady) yt.playVideo(); }
   function songShouldPlay() { return ytReady && wantSong && openIdx === null; }
   function pauseSong() { if (ytReady) { songAt = yt.getCurrentTime(); yt.pauseVideo(); } }
@@ -333,11 +361,54 @@
     g.connect(master); o.start(t); l.start(t); o.stop(t + 1.45); l.stop(t + 1.45);
   }
   function chime() { if (!AC) return; const t = AC.currentTime; [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => tone(f, t + i * .09, 1.6, .11)); }
+  // ---------------------------------------------------------------- envelope sound
+  // A YouTube clip loops (envelopeSound.start .. end) while the envelope is showing and fades out
+  // when it opens. It tries to start as soon as the page loads; phones (and most browsers) hold sound
+  // back until the first touch, so then it starts with the first tap anywhere.
+  const ES = C.envelopeSound;
+  let yt3 = null, yt3Ready = false, ambVol = 0, ambOn = false;
+  function makeEnvelopePlayer() {
+    if (!ES || yt3) return;
+    yt3 = new YT.Player('yt3', {
+      videoId: ES.id, width: '200', height: '200',
+      playerVars: { playsinline: 1, rel: 0, controls: 0, iv_load_policy: 3, start: ES.start },
+      events: {
+        onReady: () => { yt3Ready = true; yt3.setVolume(0); if (muted) yt3.mute(); updateAmbience(); },
+        onStateChange: e => { if (e.data === 0) { yt3.seekTo(ES.start, true); yt3.playVideo(); } }
+      }
+    });
+  }
+  const envelopeShowing = () => !$('intro').classList.contains('gone') && !document.hidden;
+  function updateAmbience() {
+    if (!yt3Ready) return;
+    ambOn = envelopeShowing();
+    if (ambOn && yt3.getPlayerState() !== 1) yt3.playVideo();
+  }
+  // loop between start and end, with a short dip in volume over the seam and soft fades in and out
+  setInterval(() => {
+    if (!yt3Ready || yt3.getPlayerState() !== 1) return;
+    ambVol = ambOn ? Math.min(1, ambVol + .08) : Math.max(0, ambVol - .15);
+    if (!ambOn && ambVol === 0) { yt3.pauseVideo(); return; }
+    const t = yt3.getCurrentTime();
+    if (t >= ES.end || t < ES.start - 1) { yt3.seekTo(ES.start, true); return; }
+    const seam = Math.max(.2, Math.min(1, (ES.end - t) / .6, .2 + (t - ES.start) / .5));
+    yt3.setVolume(Math.round(100 * ambVol * seam));
+  }, 100);
+  // the first touch, click or key anywhere starts it if the browser held it back (a tap that opens
+  // the envelope is left alone: the song takes over then)
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, e => {
+    if (!yt3Ready || !envelopeShowing() || yt3.getPlayerState() === 1) return;
+    if (isOpen() && e.target.closest && e.target.closest('#intro')) return;
+    ambOn = true; yt3.playVideo();
+  }, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', updateAmbience);
+
   $('mute').addEventListener('click', e => {
     e.stopPropagation();
     muted = !muted;
     if (master) master.gain.value = muted ? 0 : .9;
     if (ytReady) { muted ? yt.mute() : yt.unMute(); }
+    if (yt3Ready) { muted ? yt3.mute() : yt3.unMute(); }
     $('mute').classList.toggle('off', muted);
   });
 
@@ -362,7 +433,7 @@
     initAudio();
     startSong();
     $('intro').classList.add('gone');
-    updateStop();
+    updateStop(); updateAmbience();
     if (!(history.state && history.state.scene === 'doors')) history.pushState({ scene: 'doors' }, '');
   });
 
