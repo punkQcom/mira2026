@@ -421,7 +421,7 @@
   }
   tick(); setInterval(tick, 1000);
   $('intro').addEventListener('click', () => {
-    if (!isOpen()) { const e = $('env'); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); return; }
+    if (!isOpen()) { const e = $('env'); e.classList.remove('shake'); e.getBoundingClientRect(); e.classList.add('shake'); return; }  // (an <svg> has no offsetWidth: getBoundingClientRect forces the restart)
     initAudio();
     startSong();
     $('intro').classList.add('gone');
