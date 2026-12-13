@@ -156,11 +156,8 @@
     updateStop();
   }
 
-  // once every door has been opened, a stop button lets her end the song (tap again to restart)
-  const STOP_ICON = $('stop').innerHTML, PLAY_ICON = '<svg viewBox="0 0 16 16"><path d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg>';
   function updateStop() {
     const onDoors = $('intro').classList.contains('gone');
-    $('stop').hidden = stage < C.doors.length || !onDoors;
     // the close-all button: always in a test run, otherwise once every door has been opened
     $('replay').hidden = !onDoors || !(PREVIEW || stage >= C.doors.length);
   }
@@ -169,11 +166,6 @@
     opened = 0; stage = 0; save();
     doors.forEach((el, i) => { el.classList.remove('open', 'ready', 'locked', 'shake'); el.classList.add(i === 0 ? 'ready' : 'locked'); });
     updateStop();
-  });
-  $('stop').addEventListener('click', e => {
-    e.stopPropagation();
-    if (wantSong) { wantSong = false; if (ytReady) yt.pauseVideo(); $('stop').innerHTML = PLAY_ICON; $('stop').setAttribute('aria-label', 'Soita musiikki'); }
-    else { wantSong = true; songAt = ytReady ? yt.getCurrentTime() : null; resumeSong(); $('stop').innerHTML = STOP_ICON; $('stop').setAttribute('aria-label', 'Pysäytä musiikki'); }
   });
   $('back').addEventListener('click', () => history.back());
   // Back steps: door view -> doors -> envelope -> leave the site.
