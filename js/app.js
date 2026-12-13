@@ -61,12 +61,13 @@
  <text x="45" y="148" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="30" fill="#f1d078">${n}</text></svg>`;
   }
 
+  const num = i => C.doors[i].number || i + 1;
   const doors = C.doors.map((d, i) => {
     const el = document.createElement('div');
     el.className = 'door ' + (i < opened ? 'open' : i === opened ? 'ready' : 'locked');
     el.setAttribute('role', 'button');
-    el.setAttribute('aria-label', 'Luukku ' + (i + 1));
-    el.innerHTML = `<div class="arch"></div><div class="inside">&#10022;</div><div class="leaf">${leafSVG(i + 1)}</div><div class="drift"></div>`;
+    el.setAttribute('aria-label', 'Luukku ' + num(i));
+    el.innerHTML = `<div class="arch"></div><div class="inside">&#10022;</div><div class="leaf">${leafSVG(num(i))}</div><div class="drift"></div>`;
     el.addEventListener('click', () => tapDoor(el, i));
     $('row').appendChild(el);
     return el;
@@ -96,9 +97,9 @@
 
   function show(i, replay) {
     const d = C.doors[i];
-    $('ck').textContent = 'Luukku ' + (i + 1);
+    $('ck').textContent = 'Luukku ' + num(i);
     $('ct').textContent = d.title;
-    $('rk').textContent = 'Luukku ' + (i + 1);
+    $('rk').textContent = 'Luukku ' + num(i);
     $('rt').textContent = d.title;
     $('rl').textContent = d.ticket.text;
     $('rd').textContent = d.ticket.stub;
