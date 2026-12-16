@@ -221,7 +221,6 @@
       events: {
         onReady: () => { ytReady = true; yt.setVolume(songVol); if (muted) yt.mute(); if (wantSong) yt.playVideo(); },
         onStateChange: e => {
-          showWhenSettled($('tv'), e.data);
           if (e.data === 1) { $('tv').classList.remove('tap'); if (yt.getVolume() !== songVol) yt.setVolume(songVol); }
           if (e.data === 0) { yt.seekTo(C.song.start, true); yt.playVideo(); }
         },
@@ -255,17 +254,6 @@
     } else stuck = 0;
   }, 500);
 
-  // YouTube shows its own controls (a pause icon) for the first seconds after a video starts or
-  // resumes: keep the video hidden that long, then fade it in. Looping and buffering keep it shown.
-  const SETTLE_MS = 3000;
-  function showWhenSettled(box, state) {
-    if (state === 1) {
-      if (!box.classList.contains('live') && !box._settle) box._settle = setTimeout(() => { box._settle = null; box.classList.add('live'); }, SETTLE_MS);
-    } else if (state !== 3 && state !== 0) {
-      clearTimeout(box._settle); box._settle = null; box.classList.remove('live');
-    }
-  }
-
   function noCaps(p) { try { p.unloadModule('captions'); p.unloadModule('cc'); } catch (e) {} }
   // when a clip finishes: show the ticket, then return to the doors by itself after a moment
   // (any touch on the screen in the meantime keeps the door open)
@@ -293,7 +281,6 @@
       events: {
         onReady: () => { yt2Ready = true; if (muted) yt2.mute(); if (pendingClip) startClip(pendingClip); },
         onStateChange: e => {
-          showWhenSettled($('clipyt'), e.data);
           if (e.data === 1) {
             if (priming) { priming = false; if (openIdx === null) { yt2.pauseVideo(); return; } }
             $('clipyt').classList.remove('tap'); noCaps(yt2);
@@ -341,7 +328,6 @@
   function clipStop() {
     pendingClip = null;
     clearInterval(clipEndTimer); clearTimeout(clipTapTimer);
-    showWhenSettled($('clipyt'), -1);
     $('clipyt').classList.remove('tap');
     if (yt2Ready) yt2.stopVideo();
   }
@@ -423,16 +409,16 @@
   }, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', updateAmbience);
 
-  // one sound setting for everything: the doors page and the door screen each have a button for it
+  // one sound button for everything, in the same corner on every screen
   function setMuted(m) {
     muted = m;
     if (master) master.gain.value = muted ? 0 : .9;
     if (ytReady) { muted ? yt.mute() : yt.unMute(); }
     if (yt2Ready) { muted ? yt2.mute() : yt2.unMute(); }
     if (yt3Ready) { muted ? yt3.mute() : yt3.unMute(); }
-    ['mute', 'mute2'].forEach(id => $(id).classList.toggle('off', muted));
+    $('mute').classList.toggle('off', muted);
   }
-  ['mute', 'mute2'].forEach(id => $(id).addEventListener('click', e => { e.stopPropagation(); setMuted(!muted); }));
+  $('mute').addEventListener('click', e => { e.stopPropagation(); setMuted(!muted); });
 
   // ---------------------------------------------------------------- envelope + countdown
   $('for').textContent = C.recipient;
