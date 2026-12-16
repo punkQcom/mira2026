@@ -112,6 +112,7 @@
     $('ct').textContent = d.title;
     $('rk').textContent = 'Luukku ' + num(i);
     $('rt').textContent = d.ticket.title || d.title;
+    fitTitle();
     $('rl').textContent = d.ticket.text;
     $('rd').textContent = d.ticket.stub;
 
@@ -143,7 +144,14 @@
     openIdx = i;
     history.pushState({ door: i }, '');
   }
-  function showTicket() { rv.classList.add('tk'); }
+  function showTicket() { fitTitle(); rv.classList.add('tk'); }
+  // the ticket title stays on one line: a long one gets a smaller font
+  function fitTitle() {
+    const t = $('rt');
+    t.style.fontSize = '';
+    for (let fs = 48; t.scrollWidth > t.clientWidth && fs > 22; ) { fs -= 2; t.style.fontSize = fs + 'px'; }
+  }
+  if (document.fonts) document.fonts.ready.then(() => { if (openIdx !== null) fitTitle(); });
 
   function closeReveal() {
     if (openIdx === null) return;
@@ -169,6 +177,8 @@
     e.stopPropagation();
     opened = 0; stage = 0; save();
     doors.forEach((el, i) => { el.classList.remove('open', 'ready', 'locked', 'shake'); el.classList.add(i === 0 ? 'ready' : 'locked'); });
+    // and back to the envelope
+    if (history.state && history.state.scene === 'doors') history.back(); else showIntro();
     updateStop();
   });
   $('back').addEventListener('click', () => history.back());

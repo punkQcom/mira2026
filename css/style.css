@@ -153,7 +153,7 @@ h1{position:relative;z-index:2;margin-top:clamp(46px,9dvh,100px);padding:.2em .2
 .reveal.tk .ticket{transform:none}
 .tk-main{padding:20px 20px 16px;text-align:center}
 .tk-main .k{color:#a07a2a}
-.ttl{font:400 48px/1.15 "Great Vibes","Snell Roundhand",cursive;color:#8c1520}
+.ttl{font:400 48px/1.15 "Great Vibes","Snell Roundhand",cursive;color:#8c1520;white-space:nowrap}
 .ln{font:400 18px "Cormorant Garamond",Georgia,serif;color:#3a2a12}
 .tk-stub{border-top:2px dashed #c9a14a;padding:11px 22px;display:flex;justify-content:space-between;
   font:600 12px "Cormorant Garamond",Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#8a6a24;position:relative}
