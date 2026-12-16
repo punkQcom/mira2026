@@ -111,7 +111,7 @@
     $('ck').textContent = 'Luukku ' + num(i);
     $('ct').textContent = d.title;
     $('rk').textContent = 'Luukku ' + num(i);
-    $('rt').textContent = d.title;
+    $('rt').textContent = d.ticket.title || d.title;
     $('rl').textContent = d.ticket.text;
     $('rd').textContent = d.ticket.stub;
 

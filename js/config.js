@@ -30,6 +30,7 @@ window.JOULU = {
   //               ('fly': `image` as the icon, and copies of it flying across the screen)
   //   image       picture shown as the icon, e.g. 'assets/starman.jpg'
   //   line2 / tip optional second line, and the note shown when it is tapped
+  //   ticket      title (optional, default: the door's title), text, and stub (bottom left)
   doors: [
     {
       number: 24,
@@ -40,7 +41,7 @@ window.JOULU = {
       image: 'assets/starman.jpg',
       line: 'Suomen Kansallisteatteri, Suuri näyttämö',
       line2: '19.03.2027, 18:30, Helsinki',
-      ticket: { text: 'Helsinki, Suomen Kansallisteatteri, Suuri näyttämö', stub: '19.03.2027, 18:30' }
+      ticket: { title: 'Starman – Martti Suosalo', text: 'Helsinki, Suomen Kansallisteatteri, Suuri näyttämö', stub: '19.03.2027, 18:30' }
     }
   ]
 };
