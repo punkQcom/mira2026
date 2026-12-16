@@ -32,6 +32,9 @@ h1{position:relative;z-index:2;margin-top:clamp(46px,9dvh,100px);padding:.2em .2
 .tv iframe,.clipyt iframe{position:absolute;left:0;top:-90px;width:100%;height:calc(100% + 180px);border:0;pointer-events:none}
 .tv.tap iframe,.clipyt.tap iframe{pointer-events:auto}
 .tv.tap{animation:ring 1.6s ease-in-out infinite}
+.tv iframe,.clipyt iframe{opacity:0;transition:opacity .8s}
+.tv iframe{transform:scale(var(--zoom,1))}
+.tv.live iframe,.clipyt.live iframe,.tv.tap iframe,.clipyt.tap iframe{opacity:1}
 .tv.cover iframe{opacity:0}
 .cv-blur,.cv-art{position:absolute;inset:0;pointer-events:none;background:var(--cv) center/auto 100% no-repeat}
 .cv-blur{background-size:178% auto;filter:blur(12px) brightness(.55);transform:scale(1.12)}
@@ -144,6 +147,9 @@ h1{position:relative;z-index:2;margin-top:clamp(46px,9dvh,100px);padding:.2em .2
 .back{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;width:48px;height:48px;border-radius:50%;border:1px solid #c9a14a;
   background:rgba(0,0,0,.45);color:#f7e3a1;z-index:4;display:flex;align-items:center;justify-content:center}
 .back svg{width:22px;height:22px}
+/* sound button on the door screen, opposite the back button */
+.mute.mute-rv{left:auto;right:16px;bottom:auto;top:calc(16px + env(safe-area-inset-top));z-index:4;width:48px;height:48px;border-color:#c9a14a;background:rgba(0,0,0,.45);font-size:20px}
+.reveal.on ~ .testtag{right:50%;transform:translateX(50%)}
 
 /* ticket */
 .ticket{position:absolute;left:22px;right:22px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;background:#fbf3df;color:#3a2a12;border-radius:16px;

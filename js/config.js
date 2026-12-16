@@ -10,8 +10,9 @@ window.JOULU = {
   // Front-page song (YouTube video id). Starts at `start` seconds and loops back there at `end`
   // seconds (or, without `end`, `cutEnd` seconds before the end of the video). cover: true = the video is just a still album
   // cover (a "Topic" channel track): show the whole cover in the middle instead of the video.
-  // volume: 0–100 (100 = YouTube's full volume).
-  song: { id: 'pP5YoDcYHb4', start: 1, end: 164, cover: false, volume: 50 },   // Joulupukin maa, 0:01–2:44
+  // volume: 0–100 (100 = YouTube's full volume). zoom: e.g. 1.04 enlarges the video 4% to hide
+  // black edges that are part of the video itself.
+  song: { id: 'pP5YoDcYHb4', start: 1, end: 164, cover: false, volume: 50, zoom: 1.04 },   // Joulupukin maa, 0:01–2:44
 
   // Envelope-screen sound (YouTube video id), looped from `start` to `end` seconds.
   envelopeSound: { id: 'vOm8m1aue2Y', start: 30, end: 40 },
@@ -34,7 +35,7 @@ window.JOULU = {
       number: 24,
       title: 'Starman',
       clip: { id: 'EScLmWJs82I', start: 1, end: 216, loop: true },   // Coco Jamboo, 0:01–3:36
-      ticketAfter: 60,
+      ticketAfter: 8,
       fx: 'fly',
       image: 'assets/starman.jpg',
       line: 'Suomen Kansallisteatteri, Suuri näyttämö',
