@@ -132,6 +132,7 @@ h1{position:relative;z-index:2;margin-top:clamp(46px,9dvh,100px);padding:.2em .2
 @keyframes flutter{from{transform:rotate(-24deg) rotateX(10deg)}to{transform:rotate(22deg) rotateX(62deg)}}
 .cap-bot .pc svg{display:block;margin:0 auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
 .cap-bot .pc .pic{display:block;width:min(270px,72vw);margin:0 auto;border-radius:8px;border:2px solid #fbf3df;box-shadow:0 8px 22px rgba(0,0,0,.55)}
+@media (max-height:700px){.cap-bot .pc .pic{width:min(200px,56vw)}}
 .fly{position:absolute;top:var(--y);left:calc(-1 * var(--w) - 30px);opacity:0;animation:flyx var(--t) linear var(--d) infinite}
 .fly.rtl{animation-direction:reverse}
 .fly i{display:block;animation:hover calc(var(--t) / 4) ease-in-out var(--d) infinite alternate}

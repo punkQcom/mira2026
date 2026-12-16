@@ -137,8 +137,8 @@
     rv.classList.add('on');
     pauseSong();
     clearTimeout(ticketTimer);
-    if (replay) rv.classList.add('tk');
-    else ticketTimer = setTimeout(showTicket, (d.ticketAfter || 60) * 1000);
+    // an already opened door shows its picture again for a moment, then its ticket
+    ticketTimer = setTimeout(showTicket, replay ? 4000 : (d.ticketAfter || 60) * 1000);
     clipPlay(d.clip);
     openIdx = i;
     history.pushState({ door: i }, '');
@@ -239,10 +239,10 @@
     if (st === -1 || st === 5) { quietUntil = Date.now() + 15000; yt.loadVideoById({ videoId: C.song.id, startSeconds: at }); }
     else { yt.seekTo(at, true); yt.playVideo(); }
   }
-  // loop the song between start and (end - cutEnd); revive it if YouTube drops the player
+  // loop the song between start and end (or the video's end minus cutEnd); revive it if YouTube drops the player
   setInterval(() => {
     if (!ytReady || !wantSong) return;
-    const st = yt.getPlayerState(), t = yt.getCurrentTime(), end = yt.getDuration() - C.song.cutEnd;
+    const st = yt.getPlayerState(), t = yt.getCurrentTime(), end = C.song.end || yt.getDuration() - (C.song.cutEnd || 0);
     if (st === 1 && end > C.song.start && t >= end) { yt.seekTo(C.song.start, true); return; }
     if (!songShouldPlay()) return;
     if (st === 1) { stuck = 0; lastSongT = t; return; }
@@ -284,10 +284,15 @@
             $('clipyt').classList.remove('tap'); noCaps(yt2);
             clearInterval(clipEndTimer);
             if (pendingClip && pendingClip.end) clipEndTimer = setInterval(() => {
-              if (yt2.getCurrentTime() >= pendingClip.end) { yt2.pauseVideo(); clipEnded(); }
+              if (yt2.getCurrentTime() < pendingClip.end) return;
+              if (pendingClip.loop) yt2.seekTo(pendingClip.start || 0, true);
+              else { yt2.pauseVideo(); clipEnded(); }
             }, 250);
           }
-          if (e.data === 0 && openIdx !== null) clipEnded();
+          if (e.data === 0 && openIdx !== null) {
+            if (pendingClip && pendingClip.loop) { yt2.seekTo(pendingClip.start || 0, true); yt2.playVideo(); }
+            else clipEnded();
+          }
         },
         onError: () => { if (openIdx !== null) clipEnded(); },
         onAutoplayBlocked: () => { $('clipyt').classList.add('tap'); }
