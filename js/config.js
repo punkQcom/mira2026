@@ -21,21 +21,24 @@ window.JOULU = {
 
   // The doors, in opening order.
   //   number      the number painted on the door (default: its place in the list)
-  //   clip.id     YouTube video id; clip.start / clip.end in seconds (end is optional)
+  //   clip.id     YouTube video id; clip.start / clip.end in seconds (end is optional); no clip = silent door
   //   ticketAfter seconds until the ticket slides up even if the clip is still playing
-  //   fx          animation under the icon: 'pop' | 'steam' | 'waves' | 'money'
+  //   fx          animation under the icon: 'pop' | 'steam' | 'waves' | 'money' | 'fly'
   //               ('money': a big 100 € note as the icon, and notes fluttering down the screen)
+  //               ('fly': `image` as the icon, and copies of it flying across the screen)
+  //   image       picture shown as the icon, e.g. 'assets/starman.jpg'
   //   line2 / tip optional second line, and the note shown when it is tapped
   doors: [
     {
       number: 24,
-      // TODO: stand-in texts, to be replaced with your own
-      title: 'Sata euroa',
-      clip: { id: '-0kcet4aPpQ', start: 0 },
+      title: 'Starman',
+      // no clip yet: the door opens silently (add clip: { id: '…', start: 0 } for a video)
       ticketAfter: 60,
-      fx: 'money',
-      line: 'Joulupukki kävi pankissa.',
-      ticket: { text: '100 € – käytä mihin haluat.', stub: 'Joulu 2026' }
+      fx: 'fly',
+      image: 'assets/starman.jpg',
+      line: 'Suomen Kansallisteatteri, Suuri näyttämö',
+      line2: '19.03.2027, 18:30, Helsinki',
+      ticket: { text: 'Helsinki, Suomen Kansallisteatteri, Suuri näyttämö', stub: '19.03.2027, 18:30' }
     }
   ]
 };

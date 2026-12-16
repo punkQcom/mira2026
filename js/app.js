@@ -124,8 +124,12 @@
       const x = (n + .5) / 14 * 100 + (Math.random() - .5) * 6;
       rain += `<div class="note" style="--x:${x.toFixed(1)}%;--t:${(6 + Math.random() * 4).toFixed(1)}s;--d:${(n % 7 * .9 + Math.random() * .8).toFixed(1)}s;--s:${Math.round(14 + Math.random() * 22)}px;--f:${(.9 + Math.random() * .9).toFixed(1)}s"><i>${banknote(Math.round(42 + Math.random() * 22))}</i></div>`;
     }
+    if (d.fx === 'fly' && d.image) for (let n = 0; n < 8; n++) {
+      // copies of the picture flying across, every other one from the right
+      rain += `<div class="fly${n % 2 ? ' rtl' : ''}" style="--y:${(6 + n / 8 * 72 + Math.random() * 5).toFixed(1)}%;--t:${(7 + Math.random() * 5).toFixed(1)}s;--d:${(n * 1.2 + Math.random()).toFixed(1)}s;--w:${Math.round(84 + Math.random() * 56)}px;--a:${Math.round(Math.random() * 16 - 8)}deg"><i><img src="${d.image}" alt=""></i></div>`;
+    }
     $('rain').innerHTML = rain;
-    const icon = d.fx === 'money' ? banknote(124) : (d.icon || '');
+    const icon = d.fx === 'money' ? banknote(124) : d.image ? `<img class="pic" src="${d.image}" alt="">` : (d.icon || '');
     const l2 = d.line2 ? `<div class="line2${d.tip ? ' has-tip' : ''}">${d.line2}${d.tip ? `<span class="tip">${d.tip}</span>` : ''}</div>` : '';
     $('cb').innerHTML = `${k}<div class="pc">${icon}</div><div class="line">${d.line || ''}</div>${l2}`;
 
@@ -266,8 +270,9 @@
   // the same tap that opens the door, held paused through the door animation, then released.
   let priming = false;
   function makeClipPlayer() {
-    if (yt2 || !window.YT || !YT.Player) return;
-    const first = C.doors[Math.min(stage, C.doors.length - 1)].clip;
+    // a door without a clip is silent; the player is made for the next door that has one
+    const first = C.doors[Math.min(stage, C.doors.length - 1)].clip || C.doors.map(d => d.clip).find(Boolean);
+    if (yt2 || !first || !window.YT || !YT.Player) return;
     yt2 = new YT.Player('yt2', {
       videoId: first.id, width: '100%', height: '100%',
       playerVars: { playsinline: 1, rel: 0, controls: 0, cc_load_policy: 0, iv_load_policy: 3, hl: 'fi', start: first.start || 0 },
@@ -290,7 +295,7 @@
     });
   }
   function primeClip(clip) {
-    if (!yt2Ready) return;
+    if (!yt2Ready || !clip) return;
     priming = true;
     yt2.loadVideoById({ videoId: clip.id, startSeconds: clip.start || 0 });
   }
@@ -301,6 +306,8 @@
     else yt2.loadVideoById({ videoId: clip.id, startSeconds: clip.start || 0 });
   }
   function clipPlay(clip) {
+    rv.classList.toggle('noclip', !clip);
+    if (!clip) { pendingClip = null; if (yt2Ready) yt2.stopVideo(); return; }
     pendingClip = clip;
     $('clipyt').classList.remove('tap');
     clearTimeout(clipTapTimer);
